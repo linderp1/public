@@ -1,0 +1,44 @@
+# 1. Create the dedicated namespace
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nginx
+---
+# 2. The Nginx Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+  namespace: nginx
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:latest
+        ports:
+        - containerPort: 80
+---
+# 3. The Service linked to MetalLB
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-service
+  namespace: nginx
+spec:
+  selector:
+    app: nginx
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+  type: LoadBalancer
+  # This tells MetalLB which specific IP to grab from your pool
+  loadBalancerIP: 192.168.2.230
